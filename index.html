@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ALBERI AI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #0a0a12;
+      --sidebar: #0d0d1a;
+      --card: #12121f;
+      --border: #1e1e35;
+      --neon: #00d4ff;
+      --neon-soft: rgba(0, 212, 255, 0.15);
+      --neon-glow: 0 0 12px rgba(0, 212, 255, 0.4);
+      --text: #e8e8f0;
+      --text-muted: #8a8aa3;
+      --user-msg: #1a2a3a;
+      --ai-msg: #151525;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 280px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 20px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #00d4ff, #0077ff);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #000;
+      box-shadow: var(--neon-glow);
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #00d4ff, #7af);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .new-chat-btn {
+      margin: 16px;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid var(--neon);
+      color: var(--neon);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .new-chat-btn:active {
+      background: var(--neon-soft);
+      box-shadow: var(--neon-glow);
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .chat-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.2s;
+    }
+
+    .chat-item:hover, .chat-item.active {
+      background: var(--neon-soft);
+      color: var(--neon);
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: 
+        radial-gradient(ellipse at top, rgba(0, 80, 120, 0.15), transparent 50%),
+        var(--bg);
+    }
+
+    .topbar {
+      height: 60px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      background: rgba(10, 10, 18, 0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--neon);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .chat-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* ===== MESSAGES ===== */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      gap: 12px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .avatar.user {
+      background: #1a3a5a;
+      color: var(--neon);
+    }
+
+    .avatar.ai {
+      background: linear-gradient(135deg, #00d4ff, #0077ff);
+      color: #000;
+      box-shadow: var(--neon-glow);
+    }
+
+    .bubble {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 16px;
+      line-height: 1.55;
+      font-size: 15px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message.user .bubble {
+      background: var(--user-msg);
+      border: 1px solid #2a3a4a;
+    }
+
+    .message.ai .bubble {
+      background: var(--ai-msg);
+      border: 1px solid var(--border);
+    }
+
+    .welcome {
+      text-align: center;
+      padding: 60px 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    .welcome h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #00d4ff, #7af);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome p {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ===== INPUT AREA ===== */
+    .input-area {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px;
+      background: linear-gradient(transparent, var(--bg) 30%);
+    }
+
+    .input-box {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px 8px 8px 16px;
+      gap: 8px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--neon);
+      box-shadow: var(--neon-glow), 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+      resize: none;
+      max-height: 140px;
+      padding: 10px 0;
+      font-family: inherit;
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #00d4ff, #0077ff);
+      color: #000;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .send-btn:active {
+      transform: scale(0.92);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.6);
+        z-index: 90;
+      }
+
+      .overlay.show {
+        display: block;
+      }
+    }
+
+    /* Scrollbar stilizzata */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2a45;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overlay per chiudere sidebar su mobile -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">A</div>
+      <div class="logo-text">ALBERI AI</div>
+    </div>
+
+    <button class="new-chat-btn" id="newChatBtn">
+      + Nuova chat
+    </button>
+
+    <div class="chat-list" id="chatList">
+      <!-- Le chat verranno aggiunte qui -->
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="chat-title" id="chatTitle">Nuova conversazione</div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <h1>ALBERI AI</h1>
+        <p>La tua intelligenza artificiale personale.<br>
+        Scrivi pure, sono qui per aiutarti.</p>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-box">
+        <textarea 
+          id="userInput" 
+          placeholder="Scrivi un messaggio..." 
+          rows="1"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" disabled>↑</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ===== ELEMENTI =====
+    const messagesEl = document.getElementById('messages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const chatList = document.getElementById('chatList');
+    const chatTitle = document.getElementById('chatTitle');
+    const welcome = document.getElementById('welcome');
+    const menuBtn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+
+    // ===== STATO =====
+    let chats = JSON.parse(localStorage.getItem('alberi_chats') || '[]');
+    let currentChatId = null;
+
+    // ===== FUNZIONI UI =====
+    function toggleSidebar() {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    }
+
+    menuBtn.addEventListener('click', toggleSidebar);
+    overlay.addEventListener('click', toggleSidebar);
+
+    // Auto-resize textarea
+    userInput.addEventListener('input', () => {
+      userInput.style.height = 'auto';
+      userInput.style.height = Math.min(userInput.scrollHeight, 140) + 'px';
+      sendBtn.disabled = !userInput.value.trim();
+    });
+
+    // Invia con Invio (senza Shift)
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!sendBtn.disabled) sendMessage();
+      }
+    });
+
+    sendBtn.addEventListener('click', sendMessage);
+    newChatBtn.addEventListener('click', createNewChat);
+
+    // ===== GESTIONE CHAT =====
+    function createNewChat() {
+      currentChatId = Date.now().toString();
+      const newChat = {
+        id: currentChatId,
+        title: 'Nuova conversazione',
+        messages: []
+      };
+      chats.unshift(newChat);
+      saveChats();
+      renderChatList();
+      loadChat(currentChatId);
+      if (window.innerWidth <= 768) toggleSidebar();
+    }
+
+    function loadChat(id) {
+      currentChatId = id;
+      const chat = chats.find(c => c.id === id);
+      if (!chat) return;
+
+      chatTitle.textContent = chat.title;
+      messagesEl.innerHTML = '';
+
+      if (chat.messages.length === 0) {
+        messagesEl.appendChild(welcome);
+        welcome.style.display = 'block';
+      } else {
+        welcome.style.display = 'none';
+        chat.messages.forEach(msg => appendMessage(msg.role, msg.content, false));
+      }
+
+      renderChatList();
+      scrollToBottom();
+    }
+
+    function appendMessage(role, content, animate = true) {
+      welcome.style.display = 'none';
+
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+      if (!animate) div.style.animation = 'none';
+
+      div.innerHTML = `
+        <div class="avatar ${role}">${role === 'user' ? 'TU' : 'A'}</div>
+        <div class="bubble">${escapeHtml(content)}</div>
+      `;
+
+      messagesEl.appendChild(div);
+      scrollToBottom();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function scrollToBottom() {
+      setTimeout(() => {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }, 50);
+    }
+
+    // ===== INVIO MESSAGGIO (per ora risposta simulata) =====
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      // Se non c'è una chat attiva, ne crea una
+      if (!currentChatId) {
+        createNewChat();
+      }
+
+      const chat = chats.find(c => c.id === currentChatId);
+      if (!chat) return;
+
+      // Aggiungi messaggio utente
+      chat.messages.push({ role: 'user', content: text });
+      appendMessage('user', text);
+
+      // Aggiorna titolo se è il primo messaggio
+      if (chat.messages.length === 1) {
+        chat.title = text.slice(0, 40) + (text.length > 40 ? '...' : '');
+        chatTitle.textContent = chat.title;
+        renderChatList();
+      }
+
+      userInput.value = '';
+      userInput.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      // --- QUI PIÙ AVANTI COLLEGEREMO IL VERO MODELLO AI ---
+      // Per ora risposta di prova
+      setTimeout(() => {
+        const reply = "Ciao! Sono ALBERI AI.\n\nAl momento sono solo l'interfaccia grafica. Nella prossima fase collegheremo un vero modello di intelligenza artificiale.\n\nPer ora puoi continuare a scrivere e vedere come funziona la chat.";
+        chat.messages.push({ role: 'ai', content: reply });
+        appendMessage('ai', reply);
+        saveChats();
+      }, 600);
+
+      saveChats();
+    }
+
+    function renderChatList() {
+      chatList.innerHTML = '';
+      chats.forEach(chat => {
+        const item = document.createElement('div');
+        item.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
+        item.textContent = chat.title;
+        item.onclick = () => {
+          loadChat(chat.id);
+          if (window.innerWidth <= 768) toggleSidebar();
+        };
+        chatList.appendChild(item);
+      });
+    }
+
+    function saveChats() {
+      localStorage.setItem('alberi_chats', JSON.stringify(chats));
+    }
+
+    // ===== AVVIO =====
+    if (chats.length > 0) {
+      loadChat(chats[0].id);
+    } else {
+      createNewChat();
+    }
+
+    renderChatList();
+  </script>
+</body>
+</html>
